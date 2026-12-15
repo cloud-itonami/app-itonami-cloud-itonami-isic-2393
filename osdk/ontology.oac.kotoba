@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-2393
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.porcelainceramicplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-2393")
+  (:iri-base "https://itonami.cloud/ns/porcelain-ceramic-plant-operations#")
+
+  (class :porcelain-ceramic-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/batchCode :porcelain-ceramic-plant-operations/productType :porcelain-ceramic-plant-operations/unitWeightGrams :porcelain-ceramic-plant-operations/glazeDefectRate :porcelain-ceramic-plant-operations/chipResistanceScore :porcelain-ceramic-plant-operations/startedAt])
+    (:invariant "A ProductionBatch cannot transition to completedAt until chipResistanceScore >= 7 and glazeDefectRate <= 0.05.")
+    (:meaning "Autonomous governor that validates production-batch data against ISIC 2393 quality thresholds before committing to the audit ledger."))
+
+  (class :porcelain-ceramic-plant-operations/KilnLine
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/kilnId :porcelain-ceramic-plant-operations/kilnType :porcelain-ceramic-plant-operations/maxTemperatureCelsius :porcelain-ceramic-plant-operations/lastMaintenanceAt :porcelain-ceramic-plant-operations/isOperational])
+    (:invariant "A KilnLine with isOperational=false must have no active (resolvedAt=null) SafetyConcern linked to it.")
+    (:meaning "Monitors kiln-line temperature and operational status, raising SafetyConcern objects when thresholds are breached."))
+
+  (class :porcelain-ceramic-plant-operations/FormingEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/equipmentId :porcelain-ceramic-plant-operations/formingMethod :porcelain-ceramic-plant-operations/productionRatePerHour :porcelain-ceramic-plant-operations/lastCalibratedAt :porcelain-ceramic-plant-operations/needsCalibration])
+    (:invariant "A ShipmentOrder cannot be dispatched (shippedAt set) unless all linked ProductionBatches have completedAt set.")
+    (:meaning "Coordinates outbound porcelain/ceramic-product shipments, linking ProductionBatch records to ShipmentOrder records."))
+
+  (class :porcelain-ceramic-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/concernCode :porcelain-ceramic-plant-operations/severity :porcelain-ceramic-plant-operations/category :porcelain-ceramic-plant-operations/reportedAt :porcelain-ceramic-plant-operations/resolvedAt])
+    (:invariant "Every ProductionBatch must have at least one linked RawMaterialLot with purityPercent >= 90.0.")
+    (:meaning "Append-only ledger ensuring every ProductionBatch can be traced back to its source RawMaterialLot(s)."))
+
+  (class :porcelain-ceramic-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/orderNumber :porcelain-ceramic-plant-operations/destinationRegion :porcelain-ceramic-plant-operations/totalUnits :porcelain-ceramic-plant-operations/shippedAt :porcelain-ceramic-plant-operations/isDelivered])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An outbound shipment of finished porcelain or ceramic products."))
+
+  (class :porcelain-ceramic-plant-operations/RawMaterialLot
+    (:extends [:kotoba/Resource])
+    (:implements [:porcelain-ceramic-plant-operations/DomainGovernedArtifact])
+    (:primary-key :porcelain-ceramic-plant-operations/entityId)
+    (:required [:porcelain-ceramic-plant-operations/entityId :porcelain-ceramic-plant-operations/lotCode :porcelain-ceramic-plant-operations/materialType :porcelain-ceramic-plant-operations/quantityKg :porcelain-ceramic-plant-operations/purityPercent :porcelain-ceramic-plant-operations/receivedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A lot of raw ceramic material (kaolin, feldspar, quartz, or ball clay) received and logged for production."))
+
+  (relation :porcelain-ceramic-plant-operations/batchProducedOnKiln
+    (:from :porcelain-ceramic-plant-operations/ProductionBatch)
+    (:to :porcelain-ceramic-plant-operations/KilnLine)
+    (:foreign-key :porcelain-ceramic-plant-operations/entityId))
+
+  (relation :porcelain-ceramic-plant-operations/batchFormedOnEquipment
+    (:from :porcelain-ceramic-plant-operations/ProductionBatch)
+    (:to :porcelain-ceramic-plant-operations/FormingEquipment)
+    (:foreign-key :porcelain-ceramic-plant-operations/entityId))
+
+  (relation :porcelain-ceramic-plant-operations/batchShippedInOrder
+    (:from :porcelain-ceramic-plant-operations/ProductionBatch)
+    (:to :porcelain-ceramic-plant-operations/ShipmentOrder)
+    (:foreign-key :porcelain-ceramic-plant-operations/entityId))
+
+  (relation :porcelain-ceramic-plant-operations/safetyConcernRaisedOnEquipment
+    (:from :porcelain-ceramic-plant-operations/SafetyConcern)
+    (:to :porcelain-ceramic-plant-operations/FormingEquipment)
+    (:foreign-key :porcelain-ceramic-plant-operations/entityId))
+
+  (relation :porcelain-ceramic-plant-operations/rawMaterialUsedInBatch
+    (:from :porcelain-ceramic-plant-operations/RawMaterialLot)
+    (:to :porcelain-ceramic-plant-operations/ProductionBatch)
+    (:foreign-key :porcelain-ceramic-plant-operations/entityId))
+
+  (action :porcelain-ceramic-plant-operations/log-production-batch
+    (:target :porcelain-ceramic-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a production batch record with product-type, weight, glaze-defect-rate, and chip-resistance data."))
+
+  (action :porcelain-ceramic-plant-operations/schedule-kiln-maintenance
+    (:target :porcelain-ceramic-plant-operations/KilnLine)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a maintenance event for a kiln line and update the last-maintenance timestamp."))
+
+  (action :porcelain-ceramic-plant-operations/flag-safety-concern
+    (:target :porcelain-ceramic-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new safety or materials-safety concern linked to a piece of plant equipment."))
+
+  (action :porcelain-ceramic-plant-operations/dispatch-shipment-order
+    (:target :porcelain-ceramic-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched and record the shipping timestamp."))
+
+  (action :porcelain-ceramic-plant-operations/register-raw-material-lot
+    (:target :porcelain-ceramic-plant-operations/RawMaterialLot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new raw-material lot (kaolin, feldspar, quartz, ball-clay) with quantity and purity data."))
+
+)
