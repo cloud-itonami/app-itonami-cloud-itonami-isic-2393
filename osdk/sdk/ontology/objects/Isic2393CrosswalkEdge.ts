@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FormingEquipment } from './FormingEquipment.js';
+import type { Isic2393ConceptNode } from './Isic2393ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SafetyConcern {
+export namespace Isic2393CrosswalkEdge {
   export type PropertyKeys =
-    | 'category'
-    | 'concernCode'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'reportedAt'
-    | 'resolvedAt'
-    | 'severity'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly formingEquipment: FormingEquipment.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isic2393ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConcernCode'
+     *   display name: 'ConceptNodeId'
      */
-    readonly concernCode: $PropType['string'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +58,15 @@ export namespace SafetyConcern {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +82,33 @@ export namespace SafetyConcern {
     /**
      *   property status: active
      *
-     *   display name: 'ReportedAt'
+     *   display name: 'MappingRelation'
      */
-    readonly reportedAt: $PropType['timestamp'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResolvedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resolvedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace SafetyConcern {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SafetyConcern, SafetyConcern.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic2393CrosswalkEdge, Isic2393CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SafetyConcern.Props = keyof SafetyConcern.Props,
-  > = $Osdk.Instance<SafetyConcern, OPTIONS, K>;
+    K extends keyof Isic2393CrosswalkEdge.Props = keyof Isic2393CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic2393CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SafetyConcern.Props = keyof SafetyConcern.Props,
+    K extends keyof Isic2393CrosswalkEdge.Props = keyof Isic2393CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SafetyConcern extends $ObjectTypeDefinition {
+export interface Isic2393CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SafetyConcern';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic2393CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SafetyConcern.ObjectSet;
-    props: SafetyConcern.Props;
-    linksType: SafetyConcern.Links;
-    strictProps: SafetyConcern.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SafetyConcern';
-    description: 'A flagged safety or materials-safety issue raised during plant operations.';
-    displayName: 'Safety Concern';
+    objectSet: Isic2393CrosswalkEdge.ObjectSet;
+    props: Isic2393CrosswalkEdge.Props;
+    linksType: Isic2393CrosswalkEdge.Links;
+    strictProps: Isic2393CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic2393CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-2393 concepts to external registries.';
+    displayName: 'ISIC-2393 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,30 @@ export interface SafetyConcern extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      formingEquipment: $ObjectMetadata.Link<FormingEquipment, true>;
+      sourceConcept: $ObjectMetadata.Link<Isic2393ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConcernCode'
+       *   display name: 'ConceptNodeId'
        */
-      concernCode: $PropertyDef<'string', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +193,15 @@ export interface SafetyConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +217,33 @@ export interface SafetyConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReportedAt'
+       *   display name: 'MappingRelation'
        */
-      reportedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResolvedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RepositoryAnchorId'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface SafetyConcern extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SafetyConcern';
+    rid: 'ri.Isic2393CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SafetyConcern = {
+export const Isic2393CrosswalkEdge = {
   type: 'object',
-  apiName: 'SafetyConcern',
+  apiName: 'Isic2393CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SafetyConcern',
+    rid: 'ri.Isic2393CrosswalkEdge',
   },
-} satisfies SafetyConcern & { internalDoNotUseMetadata: { rid: string } } as SafetyConcern;
+} satisfies Isic2393CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic2393CrosswalkEdge;
